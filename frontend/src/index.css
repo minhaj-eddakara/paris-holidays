@@ -1,0 +1,161 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+
+  button,
+  nav,
+  label,
+  select {
+    font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-paris-gold px-6 py-3 text-sm font-semibold text-paris-dark shadow-gold transition-all duration-200 hover:bg-paris-gold-light hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0;
+  }
+
+  .btn-navy {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-paris-navy px-6 py-3 text-sm font-semibold text-white shadow-card transition-all duration-200 hover:bg-paris-slate hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed;
+  }
+
+  .btn-outline-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-paris-gold/80 px-6 py-3 text-sm font-semibold text-paris-gold transition-all duration-200 hover:bg-paris-gold hover:text-paris-dark;
+  }
+
+  .btn-outline-light {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/40 bg-white/5 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-200 hover:bg-white/15 hover:border-white;
+  }
+
+  .input-luxury {
+    @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-base sm:text-sm text-paris-navy placeholder:text-slate-400 transition-all focus:border-paris-gold focus:outline-none focus:ring-2 focus:ring-paris-gold/25 min-h-[44px];
+  }
+
+  .label-luxury {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-paris-slate;
+  }
+
+  .card-luxury {
+    @apply rounded-2xl border border-slate-200/70 bg-white shadow-card;
+  }
+
+  .section-eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-paris-gold-dark;
+  }
+}
+
+/* FullCalendar Luxury Theme Overrides */
+.fc {
+  --fc-border-color: #e2e8f0;
+  --fc-today-bg-color: rgba(212, 175, 55, 0.1);
+  --fc-button-bg-color: #102a43;
+  --fc-button-border-color: #102a43;
+  --fc-button-hover-bg-color: #243b53;
+  --fc-button-hover-border-color: #243b53;
+  --fc-button-active-bg-color: #d4af37;
+  --fc-button-active-border-color: #d4af37;
+  --fc-button-active-text-color: #071827;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.fc .fc-toolbar-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.4rem;
+  color: #102a43;
+}
+
+.fc .fc-button {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-transform: capitalize;
+  border-radius: 9999px;
+  padding: 0.45rem 0.95rem;
+}
+
+.fc .fc-button-active {
+  color: #071827 !important;
+  font-weight: 600;
+}
+
+.fc .fc-daygrid-day-number {
+  font-weight: 600;
+  color: #102a43;
+  padding: 6px 8px;
+}
+
+.fc-theme-standard td,
+.fc-theme-standard th {
+  border-color: #e2e8f0;
+}
+
+.fc .fc-col-header-cell-cushion {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #486581;
+  padding: 10px 4px;
+}
+
+.fc .fc-event {
+  border: none;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .fc .fc-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  .fc .fc-toolbar-chunk {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .fc .fc-toolbar-title {
+    font-size: 1.15rem;
+    text-align: center;
+  }
+
+  .fc .fc-button {
+    font-size: 0.7rem;
+    padding: 0.38rem 0.75rem;
+  }
+
+  .fc .fc-daygrid-day-number {
+    font-size: 0.78rem;
+    padding: 3px 5px;
+  }
+
+  .fc .fc-event {
+    font-size: 0.62rem;
+    padding: 1px 4px;
+  }
+}

@@ -1,0 +1,215 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  OWNER
+  ADMIN
+}
+
+enum AcType {
+  AC
+  NON_AC
+  BOTH
+}
+
+enum TripCategory {
+  COLLEGE_TOUR
+  SCHOOL_TRIP
+  FAMILY_TRIP
+  CORPORATE_TRAVEL
+  WEDDING
+  PILGRIMAGE
+  TOURISM
+  OTHER
+}
+
+enum BookingRequestStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  CANCELLED
+  COMPLETED
+}
+
+enum ConfirmedBookingStatus {
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum NotificationType {
+  NEW_ENQUIRY
+  BOOKING_CONFIRMED
+  BOOKING_REJECTED
+  BOOKING_CANCELLED
+  BOOKING_COMPLETED
+  MAINTENANCE_ADDED
+}
+
+model Admin {
+  id           Int       @id @default(autoincrement())
+  name         String    @db.VarChar(120)
+  email        String    @unique @db.VarChar(191)
+  passwordHash String    @map("password_hash") @db.VarChar(255)
+  role         AdminRole @default(OWNER)
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  assignedBookings   Booking[]
+  maintenanceRecords Maintenance[]
+  notifications      Notification[]
+
+  @@map("admins")
+}
+
+model Bus {
+  id                    Int       @id @default(autoincrement())
+  code                  String    @unique @db.VarChar(20)
+  vehicleGroup          String    @default("COACH_A") @map("vehicle_group") @db.VarChar(40)
+  name                  String    @db.VarChar(140)
+  slug                  String    @unique @db.VarChar(140)
+  registrationNumber    String    @unique @map("registration_number") @db.VarChar(40)
+  capacity              Int
+  acType                AcType    @default(BOTH) @map("ac_type")
+  shortDescription      String    @map("short_description") @db.VarChar(255)
+  description           String    @db.Text
+  facilities            Json
+  mainImage             String    @map("main_image") @db.VarChar(500)
+  galleryImages         Json      @map("gallery_images")
+  isActive              Boolean   @default(true) @map("is_active")
+  isManuallyUnavailable Boolean   @default(false) @map("is_manually_unavailable")
+  unavailableReason     String?   @map("unavailable_reason") @db.VarChar(255)
+  unavailableFrom       DateTime? @map("unavailable_from") @db.Date
+  unavailableUntil      DateTime? @map("unavailable_until") @db.Date
+  displayOrder          Int       @default(1) @map("display_order")
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  bookings                 Booking[]
+  maintenance              Maintenance[]
+  preferredBookingRequests BookingRequest[] @relation("PreferredBus")
+
+  @@index([isActive, capacity])
+  @@index([vehicleGroup])
+  @@index([displayOrder])
+  @@map("buses")
+}
+
+model Customer {
+  id           Int      @id @default(autoincrement())
+  fullName     String   @map("full_name") @db.VarChar(140)
+  mobileNumber String   @map("mobile_number") @db.VarChar(20)
+  email        String?  @db.VarChar(191)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  bookingRequests BookingRequest[]
+
+  @@index([mobileNumber])
+  @@index([email])
+  @@map("customers")
+}
+
+model BookingRequest {
+  id                  Int                  @id @default(autoincrement())
+  bookingReference    String               @unique @map("booking_reference") @db.VarChar(40)
+  customerId          Int                  @map("customer_id")
+  preferredBusId      Int?                 @map("preferred_bus_id")
+  pickupLocation      String               @map("pickup_location") @db.VarChar(255)
+  destination         String               @db.VarChar(255)
+  startDate           DateTime             @map("start_date") @db.Date
+  returnDate          DateTime             @map("return_date") @db.Date
+  pickupTime          String               @map("pickup_time") @db.VarChar(20)
+  passengerCount      Int                  @map("passenger_count")
+  tripCategory        TripCategory         @map("trip_category")
+  additionalNotes     String?              @map("additional_notes") @db.Text
+  specialRequirements String?              @map("special_requirements") @db.Text
+  status              BookingRequestStatus @default(PENDING)
+  ownerNotes          String?              @map("owner_notes") @db.Text
+  rejectionReason     String?              @map("rejection_reason") @db.Text
+  whatsappOpenedAt    DateTime?            @map("whatsapp_opened_at")
+  createdAt           DateTime             @default(now()) @map("created_at")
+  updatedAt           DateTime             @updatedAt @map("updated_at")
+
+  customer      Customer       @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  preferredBus  Bus?           @relation("PreferredBus", fields: [preferredBusId], references: [id], onDelete: SetNull)
+  booking       Booking?
+  notifications Notification[]
+
+  @@index([customerId])
+  @@index([preferredBusId])
+  @@index([status])
+  @@index([startDate, returnDate])
+  @@index([createdAt])
+  @@map("booking_requests")
+}
+
+model Booking {
+  id                 Int                    @id @default(autoincrement())
+  bookingRequestId   Int                    @unique @map("booking_request_id")
+  busId              Int                    @map("bus_id")
+  assignedByAdminId  Int                    @map("assigned_by_admin_id")
+  confirmedStartDate DateTime               @map("confirmed_start_date") @db.Date
+  confirmedEndDate   DateTime               @map("confirmed_end_date") @db.Date
+  status             ConfirmedBookingStatus @default(CONFIRMED)
+  internalNotes      String?                @map("internal_notes") @db.Text
+  confirmedAt        DateTime               @default(now()) @map("confirmed_at")
+  cancelledAt        DateTime?              @map("cancelled_at")
+  completedAt        DateTime?              @map("completed_at")
+  createdAt          DateTime               @default(now()) @map("created_at")
+  updatedAt          DateTime               @updatedAt @map("updated_at")
+
+  bookingRequest BookingRequest @relation(fields: [bookingRequestId], references: [id], onDelete: Restrict)
+  bus            Bus            @relation(fields: [busId], references: [id], onDelete: Restrict)
+  assignedBy     Admin          @relation(fields: [assignedByAdminId], references: [id], onDelete: Restrict)
+
+  @@index([busId, status])
+  @@index([confirmedStartDate, confirmedEndDate])
+  @@index([assignedByAdminId])
+  @@map("bookings")
+}
+
+model Maintenance {
+  id               Int      @id @default(autoincrement())
+  busId            Int      @map("bus_id")
+  startDate        DateTime @map("start_date") @db.Date
+  endDate          DateTime @map("end_date") @db.Date
+  reason           String   @db.VarChar(255)
+  notes            String?  @db.Text
+  createdByAdminId Int?     @map("created_by_admin_id")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  bus       Bus    @relation(fields: [busId], references: [id], onDelete: Restrict)
+  createdBy Admin? @relation(fields: [createdByAdminId], references: [id], onDelete: SetNull)
+
+  @@index([busId])
+  @@index([startDate, endDate])
+  @@map("maintenance")
+}
+
+model Notification {
+  id               Int              @id @default(autoincrement())
+  adminId          Int?             @map("admin_id")
+  bookingRequestId Int?             @map("booking_request_id")
+  type             NotificationType
+  title            String           @db.VarChar(180)
+  message          String           @db.Text
+  isRead           Boolean          @default(false) @map("is_read")
+  createdAt        DateTime         @default(now()) @map("created_at")
+
+  admin          Admin?          @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  bookingRequest BookingRequest? @relation(fields: [bookingRequestId], references: [id], onDelete: SetNull)
+
+  @@index([isRead, createdAt])
+  @@index([bookingRequestId])
+  @@map("notifications")
+}
